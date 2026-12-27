@@ -16,14 +16,18 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,sans-serif}
-.w{max-width:640px;margin:0 auto;padding:0 14px 28px}
+.w{max-width:640px;margin:0 auto;padding:0 14px 100px}
 h1{font-size:20px;margin:14px 0 2px}
 .m{color:var(--mut);font-size:13px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
 .tabs button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit}
 .tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .c{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--t);border-radius:10px;padding:10px 12px;margin:10px 0}
-.c.done{opacity:.72}.dh{margin:16px 0 0;font-weight:600}.dh.today{text-decoration:underline;text-underline-offset:4px}.day{display:flex;align-items:center;gap:6px}.day select{width:auto}
+.c.done{opacity:.72}.nav{position:fixed;left:0;right:0;bottom:0;margin:0;display:flex;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd);z-index:8;overflow:visible}.tabs.nav button{flex:1;padding:10px 0}.typing .nav{display:none}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.strip button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px 0;font:13px system-ui}.strip button.now{border:2px solid var(--fg)}.strip span{display:flex;justify-content:center;gap:2px;min-height:14px;margin-top:3px}.strip i{width:11px;height:11px;border-radius:50%;background:var(--t);font:bold 9px/11px system-ui;font-style:normal;color:#fff}.dz{scroll-margin-top:8px}
+.eff{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:4px 0 8px}.eff button{padding:9px 0;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg);font:14px system-ui}.eff button.on{background:var(--fg);color:var(--bg)}
+#undo,#next{position:fixed;border:0;border-radius:10px;background:var(--fg);color:var(--bg);font:600 15px system-ui;padding:12px 16px;z-index:12}#undo{left:14px;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}#next{right:10px;bottom:8px}#undo[hidden],#next[hidden]{display:none}input::placeholder{color:var(--mut);opacity:.5}.adj{margin:8px 0}.adj>summary{color:var(--mut);padding:6px 0;cursor:pointer}.it{display:flex;gap:6px;align-items:flex-start}.it>div{flex:1;min-width:0}.grip{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin-top:8px;padding:12px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--mut);font-size:18px;cursor:grab}
+.drag{-webkit-user-select:none;user-select:none}.drag .it>div{display:none}.drag .it{margin:6px 0}.drag .it::after{content:attr(data-l);flex:1;padding:14px;background:var(--card);border-left:5px solid var(--t);border-radius:10px}.drag .it.moving{opacity:.5}.drag .dz{padding:2px 4px 8px;border:2px dashed var(--bd);border-radius:10px;margin:6px 0}.drag .dz.over{border-color:var(--fg);background:var(--bd)}.fold>summary{margin:8px 0;padding:12px;background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--t);border-radius:10px;color:var(--mut);cursor:pointer}.dh{margin:16px 0 0;font-weight:600}.dh.today{text-decoration:underline;text-underline-offset:4px}.day{display:flex;align-items:center;gap:6px}.day select{width:auto}
 .tabs.ov{display:block}.tabs.ov button{display:grid;grid-template-columns:34px repeat(5,1fr) 62px;gap:4px;align-items:center;width:100%;border-radius:10px;margin:6px 0;padding:6px 8px}.ov i{font-style:normal;font-size:12px;border-bottom:4px solid var(--t)}.c.today{outline:2px solid var(--fg);opacity:1;scroll-margin-top:8px}
 .h{display:flex;gap:8px;align-items:center}
 .chip{margin-left:auto;font-size:12px;color:#111;background:var(--t);border-radius:999px;padding:2px 9px}
@@ -107,17 +111,20 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   else{l.pop();setCfg({rounds:l});use(current())}
   wk=week();view="p";render();window.scrollTo(0,0)});
 use(current());
-var wk=week(),view="p",ct="E",cm="k",cmo="*";
+var wk=week(),view="h",ct="E",cm="k",cmo="*";
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function dt(w,d){return date(w,d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}
 function render(){
-  var h='<h1>Cardio-Tracker</h1><div class="m">'+hdr()+'</div><select id="rs" style="margin-top:8px">'+rounds().map(function(r,i){return '<option value="'+i+'"'+(i==ri?' selected':'')+'>Runde '+(i+1)+' · '+PH[r.ph-1].name+' · ab '+day0(r.start).toLocaleDateString("de-DE")+'</option>'}).join("")+'</select><div class="tabs">';
-  for(var i=0;i<12;i++)h+='<button data-w="'+i+'" class="'+(view=="p"&&wk==i?"on":"")+'">W'+(i+1)+'</button>';
-  h+='<button data-w="v" class="'+(view=="v"?"on":"")+'">Verlauf</button><button data-w="o" class="'+(view=="o"?"on":"")+'">Übersicht</button><button data-w="x" class="'+(view=="x"?"on":"")+'">Daten</button></div>';
-  h+=view=="p"?plan():view=="x"?dataView():view=="o"?overview():chart();
+  var hp=view=="h"?pick():null;
+  var h='<h1>Cardio-Tracker</h1><div class="m">'+hdr()+'</div><select id="rs" style="margin-top:8px">'+rounds().map(function(r,i){return '<option value="'+i+'"'+(i==ri?' selected':'')+'>Runde '+(i+1)+' · '+PH[r.ph-1].name+' · ab '+day0(r.start).toLocaleDateString("de-DE")+'</option>'}).join("")+'</select>';
+  if(view=="p"||view=="o"){h+='<div class="tabs"><button data-w="o" class="'+(view=="o"?"on":"")+'">Übersicht</button>';
+    for(var i=0;i<12;i++)h+='<button data-w="'+i+'" class="'+(view=="p"&&wk==i?"on":"")+'">W'+(i+1)+'</button>';
+    h+='</div>'}
+  h+='<nav class="tabs nav">'+[["h","Heute"],["p","Woche"],["v","Verlauf"],["x","Daten"]].map(function(n){return '<button data-w="'+n[0]+'" class="'+(view==n[0]||(n[0]=="p"&&view=="o")?"on":"")+'">'+n[1]+'</button>'}).join("")+'</nav>';
+  h+=view=="h"?home(hp):view=="p"?plan():view=="x"?dataView():view=="o"?overview():progress()+chart();
   h+='<p class="m">Nur auf diesem Gerät gespeichert. Sichere regelmäßig ein Backup unter „Daten“.</p>';
   $("#app").innerHTML=h;
-  var on=$(".tabs .on");if(on){var tb=on.parentNode;tb.scrollLeft=on.offsetLeft-tb.offsetLeft-(tb.clientWidth-on.offsetWidth)/2}
+  var on=$(".tabs:not(.nav) .on");if(on){var tb=on.parentNode;tb.scrollLeft=on.offsetLeft-tb.offsetLeft-(tb.clientWidth-on.offsetWidth)/2}
 }
 function isToday(w,d){return date(w,d).toDateString()==new Date().toDateString()}
 var MODS={"Laufen":"Laufen","Echo Bike":"Echo Bike","BikeErg":"BikeErg","Row":"Row","SkiErg":"SkiErg"};
@@ -163,26 +170,84 @@ function measure(s){var r=s.r,f=fixed(s);if(r.t&&(r.t!="z"||f))return r.t;if(num
 function secs(z){z=String(z==null?"":z).trim().replace(",",".");var m=z.match(/^(\d+):([0-5]?\d(\.\d+)?)$/)||z.match(/^([1-5]?\d)\.([0-5]\d)$/);if(m)return m[1]*60+ +m[2];if(!/^\d+(\.\d)?$/.test(z))return NaN;var x=+z,s=x%100;return s<60?Math.floor(x/100)*60+s:NaN}
 function ftime(t){t=Math.round(t*10)/10;var m=Math.floor(t/60),s=Math.round((t-m*60)*10)/10;return m+":"+(s<10?"0":"")+String(s).replace(".",",")}
 function vals(r,me){return me=="z"?(r.vz||[]).map(secs).filter(function(x){return x>0}):num(r["v"+me])}
+var OPEN={};
+function fold(s){
+  if(!s.r.d&&!s.skip)return card(s);
+  var me=measure(s),v=vals(s.r,me),a=v.length?v.reduce(function(p,q){return p+q},0)/v.length:0;
+  var info=s.r.d?(v.length?" · Ø "+(me=="z"?ftime(a):Math.round(a*10)/10+" "+({k:"kcal",w:"Watt",d:"m"})[me]):""):" · ausgelassen";
+  return '<details class="fold" style="--t:var(--'+s.t+')" data-o="'+s.base+'"'+(OPEN[s.base]?' open':'')+'><summary>'+(s.r.d?"✓ ":"– ")+N[s.t]+info+'</summary>'+card(s)+'</details>';
+}
+document.addEventListener("toggle",function(e){var o=e.target.dataset&&e.target.dataset.o;if(o)OPEN[o]=e.target.open},true);
+function pick(){
+  var c=current(),t0=new Date();t0.setHours(0,0,0,0);
+  for(var i=c;i<rounds().length&&i<=c+1;i++){
+    use(i);var nx=rounds()[i+1],l=all().filter(function(s){var x=date(s.w,s.day);return x>=t0&&(!nx||x<day0(nx.start))});
+    var today=l.filter(function(s){return +date(s.w,s.day)==+t0}),open=function(s){return !s.r.d&&!s.skip};
+    var next=today.some(open)?null:l.filter(function(s){return open(s)&&date(s.w,s.day)>t0})[0];
+    if(today.length||next){wk=(today[0]||next).w;return{today:today,next:next}}
+  }
+  use(c);return{today:[],next:null};
+}
+function home(p){
+  var t=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"});
+  var h='<div class="dh">Heute · '+t+'</div>'+(p.today.length?p.today.map(fold).join(""):'<p class="m">Heute ist frei.</p>');
+  if(p.next)h+='<div class="dh">Als Nächstes · W'+(p.next.w+1)+' '+WD[p.next.day]+' '+dt(p.next.w,p.next.day)+'</div>'+card(p.next);
+  return h;
+}
 function plan(){
-  var list=all().filter(function(s){return s.w==wk}),h="";
+  var list=all().filter(function(s){return s.w==wk}),h='<div class="strip">';
+  for(var j=0;j<7;j++)h+='<button data-go="'+j+'" class="'+(isToday(wk,j)?'now':'')+'">'+WD[j]+'<span>'+list.filter(function(s){return s.day==j}).map(function(s){return '<i style="--t:var(--'+s.t+')"'+(s.r.d?' class="ok"':'')+'>'+(s.r.d?'✓':'')+'</i>'}).join("")+'</span></button>';
+  h+='</div>';
   for(var day=0;day<7;day++){
     var here=list.filter(function(s){return s.day==day});
-    h+='<div class="dh'+(isToday(wk,day)?' today':'')+'">'+WD[day]+' '+dt(wk,day)+(isToday(wk,day)?' · Heute':'')+(here.length?'':' · frei')+'</div>';
-    h+=here.map(card).join("");
+    h+='<div class="dz" data-day="'+day+'"><div class="dh'+(isToday(wk,day)?' today':'')+'">'+WD[day]+' '+dt(wk,day)+(isToday(wk,day)?' · Heute':'')+(here.length?'':' · frei')+'</div>';
+    h+=here.map(function(s){return '<div class="it" data-base="'+s.base+'" data-l="'+N[s.t]+(s.r.d?' ✓':'')+'" style="--t:var(--'+s.t+')"><button class="grip" aria-label="Verschieben">⠿</button><div>'+fold(s)+'</div></div>'}).join("")+'</div>';
   }
   return h;
 }
+function ghost(s,me,mo){
+  var last=null,l=history();
+  for(var i=0;i<l.length;i++){var o=l[i];if(o.ri==s.ri&&o.base==s.base)break;
+    if(o.t==s.t&&(s.t=="E"||fmt(o.x)==fmt(s.x))&&(o.r.m||defMod(o.x))==mo&&measure(o)==me&&vals(o.r,me).length)last=o}
+  if(!last)return[];
+  if(perMin(s,me)){var v="≈"+Math.round(score(last,me)*mins(s.x));return[v]}
+  return last.r["v"+me]||[];
+}
+var BRIEF={
+A:"Ziel: Spitzenleistung. Arbeitsphasen mit 90–95 %, Pausen wirklich nutzen. Darf wehtun.",
+E:"Ziel: Zone 2, ca. 60–70 % der maximalen Herzfrequenz. Du kannst in ganzen Sätzen sprechen. Kein Endspurt.",
+S:"Ziel: an der Laktatschwelle wohlfühlen. Schnell, aber konstant. Kurzes Nicken geht, Plaudern nicht.",
+M:"Ziel: maximale aerobe Leistung. In der Arbeit alles geben, in der Pause so gut wie möglich erholen.",
+I:"Ziel: intensive Intervalle. Härter als Endurance, nicht so hart wie Anaerobic. Durchhalten.",
+P:"Ziel: kurze Maximalreize beim Fahren in Zone 2. 7 s alles geben, danach zurück auf Zone-2-Tempo.",
+F:"Ziel: Tempowechsel ohne Pause. FLUX ist kein Maximum: wie beim entschlossenen Überholen. Dazwischen Zone-2-Tempo halten.",
+T:"Renntag: so viel wie möglich in der vorgegebenen Zeit. Gleichmäßig einteilen.",
+R:"Ziel: Tempo und Kraft. Hart und so gleichmäßig wie möglich über alle Runden.",
+r:"Ziel: Tempo und Kraft. Zweite Race-Einheit: bei müden Beinen ersetzen oder auslassen."};
+function effort(k,e){var h='<div class="m">Anstrengung (1 leicht – 10 maximal)</div><div class="eff">';for(var i=1;i<=10;i++)h+='<button data-eff="'+i+'" data-key="'+k+'" class="'+(+e==i?'on':'')+'">'+i+'</button>';return h+'</div>'}
+function progress(){
+  var c=ri,G={};rounds().forEach(function(x,j){use(j);all().forEach(function(s){if(!/Zeitfahren/.test(s.x))return;var mo=s.r.m||defMod(s.x),me=measure(s),v=score(s,me),name=(mins(s.x)?mins(s.x)+" Min · ":"")+mo+" · "+({z:"Zeit",k:"kcal",w:"Watt",d:"Meter"})[me];
+    if(v>0)(G[name]=G[name]||[]).push({v:v,me:me,l:"R"+(j+1)+" W"+(s.w+1)+" · "+dt(s.w,s.day)})})});use(c);
+  var h='<div class="c" style="--t:var(--T)"><b>Fortschritt: Zeitfahren</b>',k=Object.keys(G);
+  if(!k.length)h+='<p class="m">Noch keine Ergebnisse. Sie erscheinen hier nach deinem ersten Zeitfahren.</p>';
+  k.forEach(function(n){var L=G[n],first=L[0].v,time=L[0].me=="z";h+='<p><b>'+n+'</b></p><table>';
+    L.forEach(function(p,i){var d=p.v-first,f=function(z){return time?ftime(z):Math.round(z*10)/10};h+='<tr><td>'+p.l+'</td><td style="text-align:right">'+f(p.v)+'</td><td style="text-align:right" class="m">'+(i?(time?Math.round(Math.abs(d)*10)/10+" s "+(d<=0?"schneller":"langsamer"):(d>=0?"+":"")+f(d)):"Start")+'</td></tr>'});h+='</table>'});
+  return h+'</div>';
+}
 function card(s){
-  var k=s.key,r=s.r,n=s.n,mo=r.m||defMod(s.x),me=measure(s),a=r["v"+me]||[],u=me=="d"?"Meter":me=="z"?"m:ss":me=="k"?"kcal":"Watt",g="",i,b;
-  for(i=0;i<n;i++)g+='<label>'+(n>1?"Int. "+(i+1):u)+'<input data-k="'+k+'" data-v="'+i+'" inputmode="decimal" placeholder="'+u+'" value="'+esc(a[i])+'"></label>';
+  var k=s.key,r=s.r,n=s.n,mo=r.m||defMod(s.x),me=measure(s),a=r["v"+me]||[],u=me=="d"?"Meter":me=="z"?"m:ss":me=="k"?"kcal":"Watt",g="",i,b,gh=ghost(s,me,mo);
+  for(i=0;i<n;i++)g+='<label>'+(n>1?"Int. "+(i+1):u)+'<input data-k="'+k+'" data-v="'+i+'" inputmode="decimal" placeholder="'+esc(gh[i]||u)+'" value="'+esc(a[i])+'"></label>';
   if(n==1)b='<div class="iv one">'+g+'</div>';
   else if(n>8)b='<details'+(vals(r,me).length?' open':'')+'><summary>Intervalle eintragen ('+n+')</summary><input data-k="'+k+'" data-f="q" placeholder="Schnelleingabe: alle Werte mit Leerzeichen" style="margin-bottom:8px"><div class="iv">'+g+'</div></details>';
   else b='<div class="iv">'+g+'</div>';
   var days={};WD.forEach(function(x,j){days[j]=x});
-  return '<div class="c'+(r.d?' done':'')+'" style="--t:var(--'+s.t+')"><div class="h"><label class="day">Tag <select data-b="'+s.base+'" data-bf="day">'+Object.keys(days).map(function(j){return '<option value="'+j+'"'+(+j==s.day?' selected':'')+'>'+days[j]+'</option>'}).join("")+'</select></label><span class="chip">'+N[s.t]+'</span></div>'+
-  (s.an?'<label class="dn"><input type="checkbox" data-b="'+s.base+'" data-bf="sw"'+(s.sw?' checked':'')+'> Durch Endurance ersetzen</label>':'')+'<label class="dn"><input type="checkbox" data-b="'+s.base+'" data-bf="skip"'+(s.skip?' checked':'')+'> Diese Einheit auslassen (Erholung)</label>'+(s.t=="F"?flux(s,mo):'')+
-  '<p>'+s.x+'</p><div class="g two">'+sel(k,"m","Modalität",MODS,mo)+sel(k,"t","Messwert",fixed(s)?{z:"Zeit",k:"Kalorien",w:"Watt",d:"Meter"}:{k:"Kalorien",w:"Watt",d:"Meter"},me)+'</div>'+
-  '<div style="margin-top:8px">'+b+'</div><div class="sm" data-s="'+k+'">'+sm(a,me,n)+'</div><div class="m" data-p="1" style="margin-top:4px">'+pv(s,me,mo)+'</div><input class="n" data-k="'+k+'" data-f="n" placeholder="Notizen" value="'+esc(r.n)+'">'+sel(k,"e","Anstrengung (1–10)",{"":"–",1:"1 · sehr leicht",2:"2",3:"3",4:"4",5:"5 · mittel",6:"6",7:"7",8:"8",9:"9",10:"10 · maximal"},r.e||"")+(me=="z"?'<div class="sm">Zeit ohne Doppelpunkt eingeben: 142 wird 1:42</div>':'')+'<label class="dn"><input type="checkbox" data-k="'+k+'" data-f="d"'+(r.d?' checked':'')+'> Erledigt</label></div>';
+  return '<div class="c'+(r.d?' done':'')+'" style="--t:var(--'+s.t+')"><div class="h"><b>'+WD[s.day]+' '+dt(s.w,s.day)+'</b><span class="chip">'+N[s.t]+'</span></div>'+
+  (s.t=="F"?flux(s,mo):'')+'<p>'+s.x+'</p><p class="m">'+BRIEF[s.t]+'</p>'+
+  '<details class="adj" data-o="adj:'+s.base+'"'+(OPEN["adj:"+s.base]?' open':'')+'><summary>Anpassen · '+mo+' · '+({z:"Zeit",k:"kcal",w:"Watt",d:"Meter"})[me]+'</summary>'+
+  '<label class="day">Tag <select data-b="'+s.base+'" data-bf="day">'+Object.keys(days).map(function(j){return '<option value="'+j+'"'+(+j==s.day?' selected':'')+'>'+days[j]+'</option>'}).join("")+'</select></label>'+
+  (s.an?'<label class="dn"><input type="checkbox" data-b="'+s.base+'" data-bf="sw"'+(s.sw?' checked':'')+'> Durch Endurance ersetzen</label>':'')+'<label class="dn"><input type="checkbox" data-b="'+s.base+'" data-bf="skip"'+(s.skip?' checked':'')+'> Diese Einheit auslassen (Erholung)</label>'+
+  '<div class="g two">'+sel(k,"m","Modalität",MODS,mo)+sel(k,"t","Messwert",fixed(s)?{z:"Zeit",k:"Kalorien",w:"Watt",d:"Meter"}:{k:"Kalorien",w:"Watt",d:"Meter"},me)+'</div></details>'+
+  '<div style="margin-top:8px">'+b+'</div><div class="sm" data-s="'+k+'">'+sm(a,me,n)+'</div><div class="m" data-p="1" style="margin-top:4px">'+pv(s,me,mo)+'</div><input class="n" data-k="'+k+'" data-f="n" placeholder="Notizen" value="'+esc(r.n)+'">'+effort(k,r.e)+(me=="z"?'<div class="sm">Zeit ohne Doppelpunkt eingeben: 142 wird 1:42</div>':'')+'<label class="dn"><input type="checkbox" data-k="'+k+'" data-f="d"'+(r.d?' checked':'')+'> Erledigt</label></div>';
 }
 function flux(s,mo){var v=(st._cfg||{})["ep"+mo]||"",m=s.x.match(/\+(\d+) %/),n=parseFloat(String(v).replace(",","."));return '<label>Dein Endurance-Tempo auf '+mo+' (Watt)<input data-ep="'+mo+'" inputmode="decimal" value="'+esc(v)+'"></label>'+(m&&n>0?'<div class="sm">FLUX-Ziel: ca. '+Math.round(n*(1+m[1]/100))+' Watt</div>':'')}
 function overview(){
@@ -218,7 +283,7 @@ function chart(){
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest(".tabs button");
   if(!b)return;
-  if("vxo".indexOf(b.dataset.w)>=0)view=b.dataset.w;else{view="p";wk=+b.dataset.w}
+  if("vxohp".indexOf(b.dataset.w)>=0)view=b.dataset.w;else{view="p";wk=+b.dataset.w}
   render();window.scrollTo(0,0);
 });
 document.addEventListener("input",function(e){
@@ -240,7 +305,8 @@ document.addEventListener("change",function(e){
   if(ds.f=="q"){var r=st[ds.k]=st[ds.k]||{},me=measure(byKey(ds.k)),n=byKey(ds.k).n;r["v"+me]=s.value.split(/[\s;]+/).filter(function(z){return z!==""}).slice(0,n);r.ts=Date.now();save();render();return}
   if(s.id=="rs"){use(+s.value);wk=week();view="p";render();return}
   if(ds.ep){var o={};o["ep"+ds.ep]=s.value;setCfg(o);render();return}
-  if(ds.b){var bb=st[ds.b]=st[ds.b]||{};bb[ds.bf]=s.type=="checkbox"?s.checked:+s.value;bb.ts=Date.now();save();render();return}
+  if(ds.f=="d"){offerUndo(s.checked?"Erledigt":"Wieder offen",ds.k,"d",!s.checked);delete OPEN[byKey(ds.k).base];render();return}
+  if(ds.b){var bb=st[ds.b]=st[ds.b]||{};offerUndo(ds.bf=="skip"?"Ausgelassen geändert":ds.bf=="day"?"Verschoben":"Workout getauscht",ds.b,ds.bf,bb[ds.bf]);bb[ds.bf]=s.type=="checkbox"?s.checked:+s.value;bb.ts=Date.now();save();render();return}
   if(s.id=="gsw"){setCfg({sw:s.checked});for(var z in st){var y=st[z];if(y&&y.sw!==undefined&&z!="_cfg"){delete y.sw;y.ts=Date.now()}}save();render();return}
   if(s.tagName=="SELECT"&&ds.k){var q=st[ds.k]=st[ds.k]||{};q[ds.f]=s.value;q.ts=Date.now();save();render();return}
   if(s.id=="st"){ct=s.value;render()}
@@ -270,6 +336,37 @@ document.addEventListener("click",function(e){
   else if(a=="csv")save2("cardio-ergebnisse.csv",csv(),bm);
   else if(a=="imp"){var msg;try{var o=JSON.parse(bk.value),m=merge(o.st||o);for(var k in st)if(st[k]&&!st[k].ts)st[k].ts=1;save();msg=m[0]?"Import erfolgreich.":"Nichts Neues im Backup (vorhandene Werte sind neuer).";if(m[0])render()}catch(x){msg="Import fehlgeschlagen: kein gültiges Backup."}$("#bm").textContent=msg}
 });
+var drag=null;
+function zone(x,y){var e=document.elementFromPoint(x,y);return e&&e.closest(".dz")}
+function mark(){var z=zone(drag.x,drag.y);document.querySelectorAll(".dz").forEach(function(d){d.classList.toggle("over",d==z)})}
+function scroller(){if(!drag)return;var dy=drag.y<90?-9:drag.y>window.innerHeight-90?9:0;if(dy){window.scrollBy(0,dy);mark()}requestAnimationFrame(scroller)}
+var undoT=0,toast=document.createElement("button");toast.id="undo";toast.hidden=true;document.body.appendChild(toast);
+function offerUndo(text,k,f,old){clearTimeout(undoT);toast.textContent=text+" · Rückgängig";toast.hidden=false;
+  toast.onclick=function(){var r=st[k]=st[k]||{};if(old===undefined)delete r[f];else r[f]=old;r.ts=Date.now();save();toast.hidden=true;render()};
+  undoT=setTimeout(function(){toast.hidden=true},6000)}
+function endDrag(drop){if(!drag)return;var z=drop&&zone(drag.x,drag.y),k=drag.k,el=drag.el;drag=null;document.body.classList.remove("drag");
+  if(z){var b=st[k]=st[k]||{},od=b.day;b.day=+z.dataset.day;if(od!==b.day&&!(od===undefined&&b.day==+k.split("-").pop()))offerUndo("Verschoben",k,"day",od);b.ts=Date.now();save();render()}else document.querySelectorAll(".over").forEach(function(d){d.classList.remove("over")});
+  var n=document.querySelector('.it[data-base="'+k+'"]');if(n)n.scrollIntoView({block:"nearest"})}
+document.addEventListener("pointerdown",function(e){var g=e.target.closest&&e.target.closest(".grip");if(!g)return;e.preventDefault();
+  var it=g.parentNode,top=g.getBoundingClientRect().top;g.setPointerCapture(e.pointerId);
+  drag={k:it.dataset.base,el:it,x:e.clientX,y:e.clientY};it.classList.add("moving");document.body.classList.add("drag");
+  window.scrollBy(0,g.getBoundingClientRect().top-top);mark();scroller()});
+document.addEventListener("pointermove",function(e){if(!drag)return;e.preventDefault();drag.x=e.clientX;drag.y=e.clientY;mark()},{passive:false});
+document.addEventListener("pointerup",function(){if(drag)drag.el.classList.remove("moving");endDrag(true)});
+document.addEventListener("pointercancel",function(){if(drag)drag.el.classList.remove("moving");endDrag(false)});
+var nb=document.createElement("button");nb.id="next";nb.hidden=true;document.body.appendChild(nb);var cur=null;
+function fields(){return [].slice.call(document.querySelectorAll('input[data-v][data-k="'+cur.dataset.k+'"]'))}
+function place(){var v=window.visualViewport;if(v)nb.style.bottom=Math.max(8,window.innerHeight-v.height-v.offsetTop+8)+"px"}
+if(window.visualViewport){window.visualViewport.addEventListener("resize",place);window.visualViewport.addEventListener("scroll",place)}
+document.addEventListener("focusin",function(e){var t=e.target;if(t.dataset&&t.dataset.v!==undefined){cur=t;var f=fields();nb.textContent=f.indexOf(t)<f.length-1?"Weiter ›":"Fertig";nb.hidden=false;place()}
+  if(/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.type!="checkbox")document.body.classList.add("typing")});
+document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName)){nb.hidden=true;document.body.classList.remove("typing")}else if(a.dataset.v===undefined)nb.hidden=true},50)});
+nb.addEventListener("pointerdown",function(e){e.preventDefault()});
+nb.addEventListener("click",function(){if(!cur)return;var f=fields(),n=f[f.indexOf(cur)+1];if(n){n.focus();n.scrollIntoView({block:"center"})}else cur.blur()});
+document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-eff],[data-go]");if(!x)return;
+  if(x.dataset.go!==undefined){var z=$('.dz[data-day="'+x.dataset.go+'"]');if(z)z.scrollIntoView({behavior:"smooth"});return}
+  var k=x.dataset.key,r=st[k]=st[k]||{};r.e=r.e==x.dataset.eff?"":x.dataset.eff;r.ts=Date.now();save();
+  [].forEach.call(x.parentNode.children,function(b){b.classList.toggle("on",b.dataset.eff==r.e)})});
 render();
 var td=$(".today");if(td)td.scrollIntoView();
 </script>
